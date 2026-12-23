@@ -1,4 +1,11 @@
 pluginManagement {
+    resolutionStrategy {
+        eachPlugin {
+            if (requested.id.id == "gg.essential.loom") {
+                useModule("gg.essential:architectury-loom:${requested.version}")
+            }
+        }
+    }
     repositories {
         mavenCentral()
         gradlePluginPortal()
@@ -8,8 +15,8 @@ pluginManagement {
         maven("https://maven.minecraftforge.net/")
         maven("https://repo.spongepowered.org/maven/")
         maven("https://repo.sk1er.club/repository/maven-releases/")
-        maven("https://repo.polyfrost.org/releases/")
-        maven("https://repo.essential.gg/public/")
+        maven("https://repo.polyfrost.cc/releases/")
+        maven("https://repo.essential.gg/repository/maven-public")
     }
 }
 
