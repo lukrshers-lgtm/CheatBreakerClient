@@ -1,0 +1,80 @@
+name: Build and Release CheatBreakerClient
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "8"
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Make Gradle wrapper executable
+        run: chmod +x gradlew
+
+      - name: Build Minecraft 1.8.9
+        run: ./gradlew :versions:1.8.9:build --no-daemon
+
+      - name: Build Minecraft 1.9.4
+        run: ./gradlew :versions:1.9.4:build --no-daemon
+
+      - name: Build Minecraft 1.10.2
+        run: ./gradlew :versions:1.10.2:build --no-daemon
+
+      - name: Build Minecraft 1.11.2
+        run: ./gradlew :versions:1.11.2:build --no-daemon
+
+      - name: Build Minecraft 1.12.2
+        run: ./gradlew :versions:1.12.2:build --no-daemon
+
+      - name: Build Minecraft 1.14.4 Fabric
+        run: ./gradlew :versions:1.14.4-Fabric:build --no-daemon
+
+      - name: Upload built JAR files
+        uses: actions/upload-artifact@v4
+        with:
+          name: CheatBreakerClient-jars
+          path: |
+            versions/1.8.9/build/libs/*.jar
+            versions/1.9.4/build/libs/*.jar
+            versions/1.10.2/build/libs/*.jar
+            versions/1.11.2/build/libs/*.jar
+            versions/1.12.2/build/libs/*.jar
+            versions/1.14.4-Fabric/build/libs/*.jar
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          name: CheatBreakerClient ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            versions/1.8.9/build/libs/*.jar
+            versions/1.9.4/build/libs/*.jar
+            versions/1.10.2/build/libs/*.jar
+            versions/1.11.2/build/libs/*.jar
+            versions/1.12.2/build/libs/*.jar
+            versions/1.14.4-Fabric/build/libs/*.jar
