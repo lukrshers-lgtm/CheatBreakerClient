@@ -11,13 +11,6 @@ pluginManagement {
         maven("https://repo.polyfrost.org/releases/")
         maven("https://repo.essential.gg/public/")
     }
-    resolutionStrategy {
-        eachPlugin {
-            when (requested.id.id) {
-                "gg.essential.loom" -> useModule("cc.polyfrost:architectury-loom:${requested.version}")
-            }
-        }
-    }
 }
 
 rootProject.name = "CheatBreakerX"
